@@ -11,3 +11,6 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# per default ignore all files within backup
+backup/**/*
