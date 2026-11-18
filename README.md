@@ -10,34 +10,38 @@ It depends on the [BoFire](https://github.com/experimental-design/bofire) projec
 
 ## Setup
 
-This project uses [uv](https://docs.astral.sh/uv/) to manage the Python environment.
+This project uses [uv](https://docs.astral.sh/uv/) to manage Python and all dependencies. Dependencies are declared in `pyproject.toml` and pinned to exact versions in `uv.lock`. Both files are committed.
 
-1. Install uv:
+1. Install uv (other install options: [uv docs](https://docs.astral.sh/uv/getting-started/installation/)):
 
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. Create a virtual environment and install dependencies:
+2. Create the environment:
 
    ```bash
-   uv venv
-   uv pip install -r requirements.txt
+   uv sync
    ```
 
-3. Activate the environment:
+   This installs the Python version from `.python-version` if it is missing, creates `.venv`, and installs exactly the versions pinned in `uv.lock`.
+
+3. Run the workflow scripts with `uv run`, which keeps the environment in sync automatically:
 
    ```bash
-   source .venv/bin/activate
+   uv run python submit-training-data.py
+   uv run python train-model.py
+   uv run python recommend-experiments.py
    ```
 
-   Or skip activation and run scripts directly with `uv run python your_script.py`.
+   Alternatively, activate the environment once with `source .venv/bin/activate` and use `python` directly.
 
-### Adding dependencies
-
-Add the package to `requirements.txt` (one per line), then re-run:
+### Managing dependencies
 
 ```bash
-uv pip install -r requirements.txt
+uv add <package>      # add a dependency (updates pyproject.toml and uv.lock)
+uv remove <package>   # remove a dependency
+uv lock --upgrade     # upgrade all pinned versions within the declared constraints
 ```
 
+Always commit `pyproject.toml` and `uv.lock` together, and never edit `uv.lock` by hand.
