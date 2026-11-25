@@ -7,7 +7,8 @@ backup_project(
 )
 
 # Step 2: Read new-experiments and training-data (parse files)
-#TODO
+training_data = get_training_data()
+
 
 # Step 3: Validate new experiments (Format, has at least on row with result and check for duplicate in training data)
 #TODO

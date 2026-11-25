@@ -11,6 +11,8 @@ from os import listdir
 from os.path import isfile, isdir, join
 
 import logging
+
+
 logging.basicConfig(format='[%(levelname)s] %(message)s', level=logging.INFO)
 
 class BackupState(Enum):
@@ -120,6 +122,14 @@ def backup_project(
 
     # Write manifest file
     _write_json(manifest,target / "manifest.json")
+
+
+def get_training_data():
+    path = get_project_folder_path / Path("training-data")
+    pand
+
+
+
 
 
 if(__name__ == "__main__"):
