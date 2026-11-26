@@ -19,6 +19,7 @@ class BackupState(Enum):
     PRE_ACTION = "pre"
     POST_ACTION = "post"
 
+
 def _get_current_datetime_stamp() -> str:
     return (datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
 
@@ -83,7 +84,7 @@ def backup_project(
         action: str, 
         state: BackupState, 
         optional_information: dict = {},
-        filesInScope = ['model.json','settings.toml','training-data.csv','new-experiments.csv'],
+        filesInScope = ['strategy.json','surrogates.json','settings.toml','training-data.json','new-experiments.json'],
         ):
 
     current_datetime = _get_current_datetime_stamp()
@@ -114,22 +115,13 @@ def backup_project(
         try:
             shutil.copyfile(current_file_location, backup_file_location)
         except:
-            logging.error(f"Not able to copy file {current_file_location} to {backup_file_location}! Escape program.")
-            raise RuntimeError("Could not backup all files! (some files might not exist)")
+            logging.warning(f"Not able to copy file {current_file_location} to {backup_file_location}!")
 
         manifest[f+"_checksum"] = _checksum_for_file(current_file_location)
 
 
     # Write manifest file
     _write_json(manifest,target / "manifest.json")
-
-
-def get_training_data():
-    path = get_project_folder_path / Path("training-data")
-    pand
-
-
-
 
 
 if(__name__ == "__main__"):

@@ -1,4 +1,5 @@
 from lib import *
+from model import *
 
 # Step 1: Backup data (pre)
 backup_project(
@@ -7,13 +8,13 @@ backup_project(
 )
 
 # Step 2: Read model, training-data and settings
-#TODO
+strategy, strategy_dm = load_model()
 
 # Step 3: Fit Surrogate
-#TODO
+fit_model(strategy)
 
 # Step 4: Serialize Model (replace model.json)
-#TODO
+save_model(strategy, strategy_dm)
 
 # Step 5: Backup data (post)
 backup_project(
