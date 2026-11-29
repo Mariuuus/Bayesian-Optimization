@@ -127,7 +127,6 @@ def add_new_experiments(strategy, new_experiments: pd.DataFrame):
 
 def fit_model(strategy):
     strategy.fit()
-    strategy._tell()
     return strategy
 
 if __name__ == "__main__":
