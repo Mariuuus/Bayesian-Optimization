@@ -138,4 +138,4 @@ if __name__ == "__main__":
         strategy.add_candidates(initial)
         save_model(strategy_dm, strategy)
     else: 
-        logging.info(f"stopping programm")
+        logging.info(f"stopping program")
