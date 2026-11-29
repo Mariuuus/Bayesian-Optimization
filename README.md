@@ -45,3 +45,18 @@ uv lock --upgrade     # upgrade all pinned versions within the declared constrai
 ```
 
 Always commit `pyproject.toml` and `uv.lock` together, and never edit `uv.lock` by hand.
+## Run Tests
+
+We use `pytest` to test the library. Therefore, please use 
+
+
+```
+uv run pytest
+```
+
+to run the full test suite.
+
+### Add test cases
+
+Please add new test cases only within the `test/` folder. 
+> Each file must start with `test*` to be recognized by `pytest`!

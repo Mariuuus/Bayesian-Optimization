@@ -56,12 +56,12 @@ def generate_strategy():
     strategy = strategies.map(strategy_data_model)
     return strategy_data_model, strategy
 
-'''
-Will read current model from json within the ´project-data´ folder.
-Only reads the model, no writing. 
-This will load the model, the 
-'''
 def load_model(folder=get_project_folder_path()):
+    '''
+    Will read current model from json within the ´project-data´ folder.
+    Only reads the model, no writing. 
+    This will load the model, the 
+    '''
     strategy_dm = TypeAdapter(AnyStrategy).validate_json(
         (folder / "strategy.json").read_text()
     )
@@ -92,10 +92,10 @@ def load_model(folder=get_project_folder_path()):
     return strategy, strategy_dm
 
 
-'''
-This will override the the current model within the project data with the given model
-'''
 def save_model(strategy_dm, strategy, folder=get_project_folder_path()):
+    '''
+    This will override the the current model within the project data with the given model
+    '''
     tmp = {}
 
     tmp["strategy.json"] = strategy_dm.model_dump_json()

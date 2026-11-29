@@ -5,5 +5,22 @@ description = ""
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "bofire[optimization]>=0.5.0",
+    "bofire[optimization]>=0.5.0"
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-sugar>=1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["."]
+addopts = "-v"
+filterwarnings = [
+    # torch.jit warns on import under Python 3.14
+    "ignore:`torch.jit.script` is not supported:FutureWarning",
+    # bofire still uses Pydantic v1-style class Config
+    "ignore::pydantic.warnings.PydanticDeprecatedSince20:bofire.*",
 ]
