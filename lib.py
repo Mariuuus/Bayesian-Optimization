@@ -84,14 +84,16 @@ def backup_project(
         action: str, 
         state: BackupState, 
         optional_information: dict = {},
-        filesInScope = ['strategy.json','surrogates.json','settings.toml','training-data.json','new-experiments.json'],
+        files_in_scope = ['strategy.json','surrogates.json','settings.toml','training-data.json','new-experiments.csv'],
+        backup_path = get_backup_folder_path(),
+        project_path = get_project_folder_path(),
         ):
 
     current_datetime = _get_current_datetime_stamp()
     # Create Backup-Folder
     curr_time_date_stamp_path = Path(current_datetime)
     prefix_folder_path : Path = Path(state.value)
-    target = get_backup_folder_path() / curr_time_date_stamp_path / prefix_folder_path
+    target = backup_path / curr_time_date_stamp_path / prefix_folder_path
 
     try:
         os.makedirs(target, exist_ok=False)
@@ -108,17 +110,15 @@ def backup_project(
         # TODO: code_version and some env-vars such as the seed, n-experiments etc.
     }
     
-    for f in filesInScope:
-        current_file_location = get_project_folder_path() / f
+    for f in files_in_scope:
+        current_file_location = project_path / f
         backup_file_location = target / f
 
         try:
             shutil.copyfile(current_file_location, backup_file_location)
+            manifest[f+"_checksum"] = _checksum_for_file(current_file_location)
         except:
             logging.warning(f"Not able to copy file {current_file_location} to {backup_file_location}!")
-
-        manifest[f+"_checksum"] = _checksum_for_file(current_file_location)
-
 
     # Write manifest file
     _write_json(manifest,target / "manifest.json")

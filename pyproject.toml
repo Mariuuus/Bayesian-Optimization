@@ -17,6 +17,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["test"]
 pythonpath = ["."]
+log_cli = 1
 addopts = "-v"
 filterwarnings = [
     # torch.jit warns on import under Python 3.14

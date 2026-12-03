@@ -18,7 +18,7 @@ if (get_project_folder_path() / "new-experiments.json").exists():
     add_new_experiments(strategy, new_res)
 
     # Step 4: add completed experiments to training-data and remove from new-experiments
-    save_model(strategy_dm, strategy)
+    save_model(strategy, strategy_dm)
 
     # Step 5: Backup data (post)
     backup_project(
