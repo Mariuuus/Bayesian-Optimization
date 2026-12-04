@@ -3,17 +3,17 @@ from lib import *;
 from bofire.data_models.features.api import (ContinuousInput,DiscreteInput)
 from bofire.data_models.features.api import ContinuousOutput
 from bofire.data_models.objectives.api import MaximizeObjective
-from bofire.data_models.enum import SamplingMethodEnum
 from bofire.data_models.domain.api import Inputs, Outputs
 from bofire.data_models.constraints.api import (LinearInequalityConstraint)
 from bofire.data_models.domain.api import Domain
 from bofire.data_models.acquisition_functions.api import qLogNEI
 from bofire.data_models.strategies.api import SoboStrategy as SoboStrategyDM
-import bofire.strategies.api as strategies
 from bofire.data_models.strategies.api import AnyStrategy
 from bofire.surrogates.botorch_surrogates import BotorchSurrogates
-from pydantic import TypeAdapter
+import bofire.strategies.api as strategies
+
 import pandas as pd
+from pydantic import TypeAdapter
 
 class DfSaveType(Enum):
     JSON=0
@@ -40,7 +40,6 @@ def generate_strategy():
     x3 = ContinuousInput(key="temperature_shift_to", bounds=[20,50], unit="°C")
     x4 = DiscreteInput(key="temperature_shift_day", values=[x+1 for x in range(14)], unit="day")
 
-    # TODO: add linear/other types of constrains: currently unused
     # TODO: check if this temperature is actually applied in our case:
     temperatureShouldOnlyShiftDown = LinearInequalityConstraint(
         features=["temperature_shift_from", "temperature_shift_to"],
@@ -51,7 +50,6 @@ def generate_strategy():
 
     # objectives
     objective1 = MaximizeObjective(bounds=[0, 1000])
-    # TODO: add unit
     y1 = ContinuousOutput(key="antibody_titer", objective=objective1, unit="mg/L")
 
     # input and output collection

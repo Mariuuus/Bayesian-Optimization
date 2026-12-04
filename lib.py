@@ -1,3 +1,4 @@
+import logging
 import os
 import shutil
 import hashlib
@@ -8,17 +9,14 @@ from enum import Enum
 from datetime import datetime
 
 from os import listdir
-from os.path import isfile, isdir, join
+from os.path import isfile, join
+from rich.logging import RichHandler
 
-import logging
-
-
-logging.basicConfig(format='[%(levelname)s] %(message)s', level=logging.INFO)
+logging.basicConfig(level="INFO", format="%(message)s", datefmt="[%X]", handlers=[RichHandler(rich_tracebacks=True)])
 
 class BackupState(Enum):
     PRE_ACTION = "pre"
     POST_ACTION = "post"
-
 
 def _get_current_datetime_stamp() -> str:
     return (datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
@@ -46,23 +44,27 @@ def backup_folder_report(timestamp: str, state: BackupState):
     prefix_folder_path : Path = Path(state.value)
     target_folder = get_backup_folder_path() / curr_time_date_stamp_path / prefix_folder_path
 
-    logging.info(f"Validate backup `{target_folder}`")
+    logging.info(f"## `{target_folder}` ##")
 
     try: 
         with open(target_folder / Path("manifest.json"), 'r') as f:
             manifest = json.load(f)
         
-        logging.info(f"Manifest:")
+        logging.debug(f"Manifest:")
         logging.debug(json.dumps(manifest, indent=4))
         
-        logging.info(f"Validate files:")
+        logging.info(f"1. Validate files (from manifest.json):")
         files = list(set([f for f in listdir(target_folder) if isfile(join(target_folder, f))]) - set(['manifest.json']))
 
         for file in files:
             checksum_manifest = manifest[file+"_checksum"]
             if(checksum_manifest != None): 
                 current_checksum = _checksum_for_file(target_folder / Path(file))
-                logging.info(f"> `{file}`: checksum: { "matches" if current_checksum==checksum_manifest else "does not match"}.")
+                if(current_checksum==checksum_manifest):
+                    logging.info(f"- `{file}`: checksum: matches!")
+                else:
+                    logging.warning(f"- `{file}`: checksum: does not match!")
+
             else:
                 logging.info(f"Skipping `{file}` due to no checksum in manifest!") 
     except Exception as e:
@@ -84,7 +86,7 @@ def backup_project(
         action: str, 
         state: BackupState, 
         optional_information: dict = {},
-        files_in_scope = ['strategy.json','surrogates.json','settings.toml','training-data.json','new-experiments.csv'],
+        files_in_scope = ['strategy.json','surrogates.json','training-data.csv','new-experiments.csv'],
         backup_path = get_backup_folder_path(),
         project_path = get_project_folder_path(),
         ):
