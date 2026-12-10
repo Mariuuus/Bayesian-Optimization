@@ -166,9 +166,6 @@ if __name__ == "__main__":
     y = input("Do you want to create the initial model (overrides current model)? (y/yes)")
     if(y.lower() in ["y", "yes"]):
         strategy_dm, strategy = generate_strategy()
-        #from bofire.data_models.strategies.api import RandomStrategy
-        #initial = strategies.map(RandomStrategy(domain=strategy_dm.domain, seed=0)).ask(6)
-        #strategy.add_candidates(initial)
-        save_model(strategy_dm, strategy)
+        save_model(strategy, strategy_dm)
     else: 
         logging.info(f"stopping program")

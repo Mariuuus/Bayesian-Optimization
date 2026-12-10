@@ -41,7 +41,7 @@ def tmp_proj_path(tmp_path):
 def saved_fresh_model(tmp_proj_path, setup_strategy):
     strategy_dm, strategy = setup_strategy
     path = tmp_proj_path
-    model.save_model(strategy_dm, strategy, tmp_proj_path)
+    model.save_model(strategy, strategy_dm, tmp_proj_path)
     yield path, strategy_dm, strategy
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test__create_strategy (setup_strategy):
 def test__save_fresh_created_model(tmp_proj_path, setup_strategy):
     strategy_dm, strategy = setup_strategy
     try:
-        model.save_model(strategy_dm, strategy, tmp_proj_path)
+        model.save_model(strategy, strategy_dm, tmp_proj_path)
     except:
         pytest.fail("save of fresh strategy should run without an exception!")
 
