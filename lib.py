@@ -124,9 +124,3 @@ def backup_project(
 
     # Write manifest file
     _write_json(manifest,target / "manifest.json")
-
-
-if(__name__ == "__main__"):
-    #  basic testing
-    #backup_project("TESTRUN", BackupState.PRE_ACTION, optional_information={"WARNING":"This is just a test"})
-    backup_folder_report("2026-11-24_13-59-49", BackupState.PRE_ACTION)

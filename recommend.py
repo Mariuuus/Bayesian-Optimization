@@ -24,10 +24,7 @@ def recommend(n=N,
         # Step 3: Recommend n-sized batch
         candidates = strategy.ask(n, add_pending=True)
 
-        # Step 4: Duplicate Check
-        #TODO: Think of logic on how to handle duplicates if they occur here
-
-        # Step 5: Append experiments to new-experiment file
+        # Step 4: Append experiments to new-experiment file
         # happens indirectly due to the structure of the serialization of bofire itself
         save_model(strategy, strategy_dm, project_path)
 
