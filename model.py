@@ -114,12 +114,53 @@ def load_model(folder=get_project_folder_path()):
     return strategy, strategy_dm
 
 
+def _existing_experiment_results(strategy, cand_file: Path, in_keys, out_keys):
+    '''
+    Returns the rows of an existing new-experiments file that already contain results
+    (a value in at least one output column) and are not yet part of the training data.
+    Those rows must not be overwritten when the model is saved.
+    '''
+    if not cand_file.exists():
+        return None
+
+    existing = read_df(cand_file, file_type=DfSaveType.CSV)
+    for key in out_keys:
+        if key not in existing.columns:
+            existing[key] = pd.NA
+
+    with_results = existing[existing[out_keys].notna().any(axis=1)][in_keys + out_keys]
+    if with_results.empty:
+        return None
+
+    # results that have already been submitted (are in the training data) are not kept
+    if strategy.experiments is not None and not strategy.experiments.empty:
+        keys = in_keys + out_keys
+        merged = with_results.merge(
+            strategy.experiments[keys].drop_duplicates(), on=keys, how="left", indicator=True
+        )
+        with_results = merged[merged["_merge"] == "left_only"][keys]
+        if with_results.empty:
+            return None
+
+    logging.info(
+        f"`{cand_file}` contains {len(with_results)} experiment(s) with results "
+        f"in {out_keys}, which are not part of the training data yet. Those results will be kept."
+    )
+    return with_results.reset_index(drop=True)
+
+
 def save_model(strategy, strategy_dm, folder=get_project_folder_path()):
     '''
     This will override the the current model within the project data with the given model
     '''
 
-    #TODO: validate, that recommended experiments, should not override, existing etc.
+    folder = Path(folder)
+    if not folder.exists():
+        logging.info(f"Project folder `{folder}` does not exist, creating it.")
+        folder.mkdir(parents=True)
+
+    in_keys = strategy.domain.inputs.get_keys()
+    out_keys = strategy.domain.outputs.get_keys()
 
     tmp = {}
 
@@ -132,14 +173,24 @@ def save_model(strategy, strategy_dm, folder=get_project_folder_path()):
         cols = strategy.domain.inputs.get_keys() + strategy.domain.outputs.get_keys()
         write_df(pd.DataFrame(columns=cols), data_file, file_type=DfSaveType.CSV)
 
+    cand_file = folder / "new-experiments.csv"
+    results_to_keep = _existing_experiment_results(strategy, cand_file, in_keys, out_keys)
+
     if strategy.candidates is not None:
         candidates = strategy.candidates.copy()
-        for key in strategy.domain.outputs.get_keys():
+        for key in out_keys:
             if key not in candidates.columns:
-                candidates[key] = pd.NA 
-        write_df(candidates, folder / "new-experiments.csv.tmp", file_type=DfSaveType.CSV)
+                candidates[key] = pd.NA
+        candidates = candidates[in_keys + out_keys]
     else:
-        (folder / "new-experiments.csv").unlink(missing_ok=True)
+        candidates = None
+
+    parts = [df for df in (results_to_keep, candidates) if df is not None and not df.empty]
+    if parts:
+        new_experiments = pd.concat(parts, ignore_index=True) if len(parts) > 1 else parts[0]
+        write_df(new_experiments, folder / "new-experiments.csv.tmp", file_type=DfSaveType.CSV)
+    else:
+        cand_file.unlink(missing_ok=True)
 
     if strategy.is_fitted:
         tmp["surrogates.json"] = json.dumps([s.dumps() for s in strategy.surrogates.surrogates])
