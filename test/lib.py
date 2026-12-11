@@ -4,15 +4,10 @@ import pytest
 
 import logging
 import model
+import train
 import os
 
 RAN_SEED = 42 # we need this for reproducibility
-
-@pytest.fixture
-def tmp_proj_path(tmp_path):
-    path = tmp_path / "project-data"
-    path.mkdir()
-    yield path
 
 @pytest.fixture
 def strategy_with_candidates(seed=RAN_SEED):
@@ -39,6 +34,23 @@ def saved_fresh_model(tmp_proj_path, setup_strategy):
     path = tmp_proj_path
     model.save_model(strategy, strategy_dm, tmp_proj_path)
     yield path, strategy_dm, strategy
+
+@pytest.fixture
+def saved_trained_model(tmp_backup_path, saved_fresh_model):
+    '''
+    Checkpoint: a model trained on random training data and saved in a temporary project folder.
+    '''
+    path, strategy_dm, strategy = saved_fresh_model
+    add_random_training_data(strategy)
+    model.save_model(strategy, strategy_dm, path)
+
+    # NOTE: this depends on train.train(), so if train() is broken, all tests using this fixture fail too.
+    # It uses its own backup subfolder, to isolate the test cases
+    train.train(project_path=path, backup_path=tmp_backup_path / "checkpoint")
+
+    # train() only changes the files, so the trained strategy has to be loaded again
+    trained_strategy, trained_strategy_dm = model.load_model(path)
+    yield path, trained_strategy_dm, trained_strategy
 
 @pytest.fixture
 def tmp_backup_path(tmp_path):
