@@ -6,6 +6,7 @@ import logging
 import model
 import os
 
+RAN_SEED = 42 # we need this for reproducibility
 
 @pytest.fixture
 def tmp_proj_path(tmp_path):
@@ -14,9 +15,9 @@ def tmp_proj_path(tmp_path):
     yield path
 
 @pytest.fixture
-def strategy_with_candidates():
+def strategy_with_candidates(seed=RAN_SEED):
     strategy_dm, strategy = model.generate_strategy()
-    candidates = strategy.domain.inputs.sample(3, seed=1)
+    candidates = strategy.domain.inputs.sample(3, seed=seed)
     strategy.set_candidates(candidates)
     yield strategy_dm, strategy
 
@@ -46,15 +47,31 @@ def tmp_backup_path(tmp_path):
         os.makedirs(path)
     yield path
 
-
-
-
 def keys(strategy):
     return strategy.domain.inputs.get_keys(), strategy.domain.outputs.get_keys()
 
-def write_existing_new_experiments(strategy, path, n_with_results=2, n_pending=1):
+def add_random_training_data(strategy, n=20, seed=RAN_SEED):
+    '''
+    Adds n random experiments, which respect the constraints of the domain, to the strategy
+    without fitting it. The outputs are random numbers as well.
+    '''
     in_keys, out_keys = keys(strategy)
-    df = strategy.domain.inputs.sample(n_with_results + n_pending, seed=7)[in_keys]
+    samples = strategy.domain.inputs.sample(n * 10, seed=seed)[in_keys]
+    fulfilled = strategy.domain.constraints.is_fulfilled(samples)
+    experiments = samples[fulfilled].head(n).reset_index(drop=True)
+    assert len(experiments) == n, "not enough samples fulfill the constraints"
+
+    rng = np.random.default_rng(seed)
+    for key in out_keys:
+        # we just use a random value between 0 and 1000.
+        experiments[key] = rng.uniform(0, 1000, size=n)
+
+    strategy.tell(experiments, retrain=False)
+    return experiments
+
+def write_existing_new_experiments(strategy, path, n_with_results=2, n_pending=1, seed=RAN_SEED):
+    in_keys, out_keys = keys(strategy)
+    df = strategy.domain.inputs.sample(n_with_results + n_pending, seed=seed)[in_keys]
     for key in out_keys:
         df[key] = [100.0 + i for i in range(n_with_results)] + [pd.NA] * n_pending
     model.write_df(df, path / "new-experiments.csv", file_type=model.DfSaveType.CSV)
@@ -70,7 +87,7 @@ def _assert_frames_equal(a, b, name):
     pd.testing.assert_frame_equal(a.reset_index(drop=True), b.reset_index(drop=True),
                                   check_dtype=False, check_exact=False, obj=name)
 
-def compare_strategies(strategy_dm1, strategy_1, strategy_dm2, strategy_2, prediction_amount=50):
+def compare_strategies(strategy_dm1, strategy_1, strategy_dm2, strategy_2, prediction_amount=50, seed=RAN_SEED):
     # validate single components
     assert strategy_dm1.model_dump_json() == strategy_dm2.model_dump_json(), "specs differ"
     _assert_frames_equal(strategy_1.experiments, strategy_2.experiments, "experiments")
@@ -79,6 +96,6 @@ def compare_strategies(strategy_dm1, strategy_1, strategy_dm2, strategy_2, predi
 
     # use one of the strategies to create a number of inputs to compare predictions.
     if(strategy_1.is_fitted == True):
-        X = strategy_1.domain.inputs.sample(prediction_amount, seed=42)
+        X = strategy_1.domain.inputs.sample(prediction_amount, seed=seed)
         assert np.allclose(strategy_1.predict(X).to_numpy(),
                            strategy_2.predict(X).to_numpy())

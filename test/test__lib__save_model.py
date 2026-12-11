@@ -102,7 +102,7 @@ def test__add_new_experiments_only_adds_rows_with_results(tmp_proj_path):
 def test__add_new_experiments_drops_completed_candidates():
     strategy_dm, strategy = model.generate_strategy()
     _, out_keys = keys(strategy)
-    candidates = strategy.domain.inputs.sample(3, seed=3)
+    candidates = strategy.domain.inputs.sample(3, seed=RAN_SEED)
     strategy.add_candidates(candidates)
 
     completed = candidates.iloc[:2].copy()
@@ -121,7 +121,7 @@ def test__add_new_experiments_drops_completed_candidates():
 def test__add_new_experiments_resets_candidates_when_all_completed():
     strategy_dm, strategy = model.generate_strategy()
     _, out_keys = keys(strategy)
-    candidates = strategy.domain.inputs.sample(2, seed=4)
+    candidates = strategy.domain.inputs.sample(2, seed=RAN_SEED)
     strategy.add_candidates(candidates)
 
     completed = candidates.copy()
