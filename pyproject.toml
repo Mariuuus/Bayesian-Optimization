@@ -11,8 +11,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "pytest-cov>=7.1.0",
     "pytest-sugar>=1.0",
-    "rich>=15.0.0"
+    "rich>=15.0.0",
 ]
 
 [tool.pytest.ini_options]
@@ -26,3 +27,6 @@ filterwarnings = [
     # bofire still uses Pydantic v1-style class Config
     "ignore::pydantic.warnings.PydanticDeprecatedSince20:bofire.*",
 ]
+
+[tool.coverage.run]
+omit = ["test/*"]
