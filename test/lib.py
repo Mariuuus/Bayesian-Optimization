@@ -5,6 +5,7 @@ import pytest
 import logging
 import model
 import train
+import recommend
 import os
 
 RAN_SEED = 42 # we need this for reproducibility
@@ -53,6 +54,20 @@ def saved_trained_model(tmp_backup_path, saved_fresh_model):
     yield path, trained_strategy_dm, trained_strategy
 
 @pytest.fixture
+def saved_recommended_model(tmp_backup_path, saved_trained_model):
+    '''
+    Checkpoint: a trained model with 3 recommended experiments (without results) in new-experiments.csv.
+    '''
+    path, _, _ = saved_trained_model
+
+    # NOTE: this depends on recommend.recommend() (and on train.train(), see saved_trained_model)
+    recommend.recommend(n=3, project_path=path, backup_path=tmp_backup_path / "checkpoint-recommend")
+
+    # recommend() only changes the files, so the strategy has to be loaded again
+    strategy, strategy_dm = model.load_model(path)
+    yield path, strategy_dm, strategy
+
+@pytest.fixture
 def tmp_backup_path(tmp_path):
     path = tmp_path / "backup"
     if not os.path.exists(path):
@@ -91,6 +106,18 @@ def write_existing_new_experiments(strategy, path, n_with_results=2, n_pending=1
 
 def read_new_experiments(path):
     return model.read_df(path / "new-experiments.csv", file_type=model.DfSaveType.CSV)
+
+def add_random_results(path, seed=RAN_SEED):
+    '''
+    Fills in random results for all experiments in new-experiments.csv.
+    '''
+    df = read_new_experiments(path)
+    _, strategy_dm = model.load_model(path)
+    rng = np.random.default_rng(seed)
+    for key in strategy_dm.domain.outputs.get_keys():
+        df[key] = rng.uniform(0, 1000, size=len(df))
+    model.write_df(df, path / "new-experiments.csv", file_type=model.DfSaveType.CSV)
+    return df
 
 def _assert_frames_equal(a, b, name):
     if a is None or b is None:
