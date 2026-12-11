@@ -110,7 +110,6 @@ def backup_project(
         "state": state.name,
         "action": action,
         **optional_information
-        # TODO: code_version and some env-vars such as the seed, n-experiments etc.
     }
     
     for f in files_in_scope:
