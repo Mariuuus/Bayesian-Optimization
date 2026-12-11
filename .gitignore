@@ -16,3 +16,7 @@ project-data/
 
 # per default ignore all files within backup
 backup/**/*
+# test / coverage reports
+.coverage
+coverage.xml
+report.xml
