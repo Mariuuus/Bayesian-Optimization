@@ -1,5 +1,8 @@
 # Bayesian Optimization
 
+[![pipeline status](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/badges/main/pipeline.svg)](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/-/pipelines?ref=main)
+[![coverage report](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/badges/main/coverage.svg)](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/-/graphs/main/charts)
+
 A bayesian optimization pipeline with a dedicated backup/persistency-pipeline.
 
 It depends on the [BoFire](https://github.com/experimental-design/bofire) project (depends itself on [BoTorch](https://botorch.org/))
