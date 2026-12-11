@@ -39,10 +39,11 @@ def _write_json(data: dict, path: Path) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-def backup_folder_report(timestamp: str, state: BackupState):
+def backup_folder_report(timestamp: str, state: BackupState, backup_path: Path | None = None):
     curr_time_date_stamp_path: Path = Path(timestamp)
     prefix_folder_path : Path = Path(state.value)
-    target_folder = get_backup_folder_path() / curr_time_date_stamp_path / prefix_folder_path
+    backup_path = backup_path or get_backup_folder_path()
+    target_folder = backup_path / curr_time_date_stamp_path / prefix_folder_path
 
     logging.info(f"## `{target_folder}` ##")
 
@@ -109,7 +110,6 @@ def backup_project(
         "state": state.name,
         "action": action,
         **optional_information
-        # TODO: code_version and some env-vars such as the seed, n-experiments etc.
     }
     
     for f in files_in_scope:
@@ -124,9 +124,3 @@ def backup_project(
 
     # Write manifest file
     _write_json(manifest,target / "manifest.json")
-
-
-if(__name__ == "__main__"):
-    #  basic testing
-    #backup_project("TESTRUN", BackupState.PRE_ACTION, optional_information={"WARNING":"This is just a test"})
-    backup_folder_report("2026-11-24_13-59-49", BackupState.PRE_ACTION)

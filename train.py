@@ -14,13 +14,13 @@ def train(project_path=get_project_folder_path(),
     )
 
     # Step 2: Read model, training-data and settings
-    strategy, strategy_dm = load_model()
+    strategy, strategy_dm = load_model(project_path)
 
     # Step 3: Fit Surrogate
     fit_model(strategy)
 
     # Step 4: Serialize Model (replace model.json)
-    save_model(strategy, strategy_dm)
+    save_model(strategy, strategy_dm, project_path)
 
     # Step 5: Backup data (post)
     backup_project(
