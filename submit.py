@@ -13,18 +13,18 @@ def submit(project_path=get_project_folder_path(),
         backup_path=backup_path
     )
 
-    if (get_project_folder_path() / "new-experiments.csv").exists():
+    if (project_path / "new-experiments.csv").exists():
         # Load model
-        strategy, strategy_dm = load_model()
+        strategy, strategy_dm = load_model(project_path)
 
         # Step 2: Read new-experiments and training-data (parse files)
-        new_res = read_df(get_project_folder_path() / "new-experiments.csv", DfSaveType.CSV)
+        new_res = read_df(project_path / "new-experiments.csv", DfSaveType.CSV)
 
         # Step 3: Validate new experiments (Format, has at least on row with result and check for duplicate in training data)
         add_new_experiments(strategy, new_res)
 
         # Step 4: add completed experiments to training-data and remove from new-experiments
-        save_model(strategy, strategy_dm)
+        save_model(strategy, strategy_dm, project_path)
 
         # Step 5: Backup data (post)
         backup_project(

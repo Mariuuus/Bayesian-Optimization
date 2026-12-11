@@ -15,7 +15,7 @@ def validate(project_path=get_project_folder_path(),
     for folder in backup_folders:
         sub = list(set([f for f in listdir(backup_path / folder) if isdir(join(backup_path / folder, f))]))
         for prefix in sub:
-            backup_folder_report(folder, BackupState(prefix))
+            backup_folder_report(folder, BackupState(prefix), backup_path)
 
 
 if (__name__ == "__main__"):
