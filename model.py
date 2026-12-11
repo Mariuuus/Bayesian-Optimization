@@ -204,8 +204,39 @@ def save_model(strategy, strategy_dm, folder=get_project_folder_path()):
         f.replace(folder / f.name[: -len(".tmp")])
 
 def add_new_experiments(strategy, new_experiments: pd.DataFrame):
-    strategy.tell(new_experiments, retrain=False)
-    #TODO: drop candidates from pending list, they seem to stay there atm.
+    '''
+    Adds the experiments that contain results (a value in at least one output column)
+    to the training data and removes them from the pending candidates.
+    Experiments without results are ignored and stay pending.
+    '''
+    in_keys = strategy.domain.inputs.get_keys()
+    out_keys = strategy.domain.outputs.get_keys()
+
+    new_experiments = new_experiments.copy()
+    for key in out_keys:
+        if key not in new_experiments.columns:
+            new_experiments[key] = pd.NA
+    completed = new_experiments[new_experiments[out_keys].notna().any(axis=1)]
+
+    skipped = len(new_experiments) - len(completed)
+    if skipped:
+        logging.info(f"{skipped} experiment(s) without results are skipped and stay pending.")
+    if completed.empty:
+        return strategy
+
+    strategy.tell(completed, retrain=False)
+
+    # bofire's tell() does not touch the pending candidates, so drop the completed ones here
+    if strategy.candidates is not None:
+        merged = strategy.candidates.merge(
+            completed[in_keys].drop_duplicates(), on=in_keys, how="left", indicator=True
+        )
+        still_pending = merged[merged["_merge"] == "left_only"][in_keys]
+        if still_pending.empty:
+            strategy.reset_candidates()
+        else:
+            strategy.set_candidates(still_pending.reset_index(drop=True))
+
     return strategy
 
 

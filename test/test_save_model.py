@@ -110,3 +110,61 @@ def test__save_model_without_existing_results_does_not_log(tmp_proj_path, strate
     saved = _read_new_experiments(tmp_proj_path)
     assert len(saved) == len(strategy.candidates)
     assert "will be kept" not in caplog.text
+
+
+def test__add_new_experiments_only_adds_rows_with_results(tmp_proj_path):
+    strategy_dm, strategy = model.generate_strategy()
+    in_keys, out_keys = _keys(strategy)
+    model.save_model(strategy, strategy_dm, tmp_proj_path)
+    with_results = _write_existing_new_experiments(strategy, tmp_proj_path, n_with_results=2, n_pending=1)
+    new = _read_new_experiments(tmp_proj_path)
+    pending_row = new[new[out_keys].isna().all(axis=1)]
+
+    loaded, loaded_dm = model.load_model(tmp_proj_path)
+    model.add_new_experiments(loaded, new)
+
+    assert len(loaded.experiments) == len(with_results)
+    assert loaded.experiments[out_keys].notna().all().all()
+
+    model.save_model(loaded, loaded_dm, tmp_proj_path)
+    training = model.read_df(tmp_proj_path / "training-data.csv", file_type=model.DfSaveType.CSV)
+    assert training[out_keys].notna().all().all(), "training data must not contain rows without results"
+    saved_new = _read_new_experiments(tmp_proj_path)
+    pd.testing.assert_frame_equal(
+        saved_new[in_keys].reset_index(drop=True),
+        pending_row[in_keys].reset_index(drop=True),
+        check_dtype=False,
+    )
+
+
+def test__add_new_experiments_drops_completed_candidates():
+    strategy_dm, strategy = model.generate_strategy()
+    _, out_keys = _keys(strategy)
+    candidates = strategy.domain.inputs.sample(3, seed=3)
+    strategy.add_candidates(candidates)
+
+    completed = candidates.iloc[:2].copy()
+    for key in out_keys:
+        completed[key] = [1.0, 2.0]
+    model.add_new_experiments(strategy, completed)
+
+    assert len(strategy.candidates) == 1
+    pd.testing.assert_frame_equal(
+        strategy.candidates.reset_index(drop=True),
+        candidates.iloc[2:].reset_index(drop=True),
+        check_dtype=False,
+    )
+
+
+def test__add_new_experiments_resets_candidates_when_all_completed():
+    strategy_dm, strategy = model.generate_strategy()
+    _, out_keys = _keys(strategy)
+    candidates = strategy.domain.inputs.sample(2, seed=4)
+    strategy.add_candidates(candidates)
+
+    completed = candidates.copy()
+    for key in out_keys:
+        completed[key] = [1.0, 2.0]
+    model.add_new_experiments(strategy, completed)
+
+    assert strategy.candidates is None
