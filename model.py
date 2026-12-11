@@ -43,9 +43,9 @@ def generate_strategy():
     # TODO: check if this temperature is actually applied in our case:
     temperatureShouldOnlyShiftDown = LinearInequalityConstraint(
         features=["temperature_shift_from", "temperature_shift_to"],
-        coefficients=[1, -1],
+        coefficients=[-1, 1],
         rhs=0,
-        # this equals temperature_shift_from - temperature_shift_to <= 0
+        # this equals temperature_shift_to - temperature_shift_from <= 0
     )
 
     # objectives
