@@ -1,5 +1,10 @@
 # Bayesian Optimization
 
+**GitHub:**
+[![CI](https://github.com/Mariuuus/Bayesian-Optimization/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mariuuus/Bayesian-Optimization/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Mariuuus/Bayesian-Optimization/python-coverage-comment-action-data/endpoint.json)](https://htmlpreview.github.io/?https://github.com/Mariuuus/Bayesian-Optimization/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+**GitLab:**
 [![pipeline status](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/badges/main/pipeline.svg)](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/-/pipelines?ref=main)
 [![coverage report](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/badges/main/coverage.svg)](https://gitlab.hs-anhalt.de/optimum-antibody/bayesian-optimization/-/graphs/main/charts)
 
@@ -63,3 +68,21 @@ to run the full test suite.
 
 Please add new test cases only within the `test/` folder. 
 > Each file must start with `test*` to be recognized by `pytest`!
+
+## Continuous Integration
+
+The test suite runs on both remotes, on merge/pull requests and on pushes to `main`:
+
+| Remote | Config | Coverage |
+| ------ | ------ | -------- |
+| GitHub | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | [python-coverage-comment-action](https://github.com/py-cov-action/python-coverage-comment-action): comments coverage on PRs and stores the badge data on the `python-coverage-comment-action-data` branch |
+| GitLab | [`.gitlab-ci.yml`](.gitlab-ci.yml) | parsed from the pytest output, shown in MRs via the Cobertura report |
+
+Both run the same command, so results are identical:
+
+```bash
+uv sync --locked
+uv run pytest --junitxml=report.xml --cov=. --cov-report=term --cov-report=xml:coverage.xml
+```
+
+> The GitHub coverage badge only appears after the first CI run on `main` has created the `python-coverage-comment-action-data` branch.

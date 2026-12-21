@@ -30,3 +30,5 @@ filterwarnings = [
 
 [tool.coverage.run]
 omit = ["test/*"]
+# required by the GitHub coverage action (paths must not depend on the runner checkout dir)
+relative_files = true
