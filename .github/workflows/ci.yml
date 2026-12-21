@@ -1,0 +1,52 @@
+name: CI
+
+# Mirrors .gitlab-ci.yml: run on pull requests and on pushes to the default branch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  # contents: write lets the coverage action store the badge data on its own branch
+  # pull-requests: write lets it post the coverage comment on PRs
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run pytest --junitxml=report.xml --cov=. --cov-report=term --cov-report=xml:coverage.xml
+
+      # Pushes the badge data (endpoint.json) to the `python-coverage-comment-action-data`
+      # branch on main, and comments the coverage on pull requests.
+      - name: Coverage badge / PR comment
+        uses: py-cov-action/python-coverage-comment-action@v3
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            report.xml
+            coverage.xml
